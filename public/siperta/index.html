@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f9d6b">
+<title>SIPERTA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--tx:#14231c;--mut:#667a70;--pri:#0f9d6b;--pri2:#0b7a53;--line:#e2ebe6;--ok:#16a36a;--warn:#e8a008;--bad:#e5484d;--sh:0 6px 20px rgba(15,60,40,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#17221c;--tx:#e8f2ed;--mut:#93a89d;--line:#25352c;--sh:0 6px 20px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:90px}
+header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:22px 18px 56px;border-radius:0 0 28px 28px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.sub{margin:6px 0 0;opacity:.9;font-size:14px}
+.pill{background:rgba(255,255,255,.2);border:0;color:#fff;padding:8px 14px;border-radius:20px;font:600 13px inherit;font-family:inherit}
+main{max-width:600px;margin:-40px auto 0;padding:0 14px}
+#peta{height:230px;border-radius:20px;box-shadow:var(--sh);border:3px solid var(--card);z-index:0}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;margin:14px 0 10px;box-shadow:var(--sh)}
+.search input{flex:1;border:0;background:none;padding:14px 0;font:inherit;color:var(--tx);outline:0;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;font:600 13px inherit;font-family:inherit;white-space:nowrap;transition:.2s}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.kartu{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--sh);display:flex;gap:12px;animation:naik .4s both;transition:transform .15s}
+.kartu:active{transform:scale(.98)}
+@keyframes naik{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ikon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
+.tersedia .ikon{background:#16a36a22}.menipis .ikon{background:#e8a00822}.habis .ikon{background:#e5484d22}
+.isi{flex:1;min-width:0}
+.isi b{font-size:16px}.isi p{margin:3px 0 8px;color:var(--mut);font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;text-transform:capitalize}
+.tersedia .badge{background:var(--ok)}.menipis .badge{background:var(--warn)}.habis .badge{background:var(--bad)}
+.warga{font-size:12px;color:var(--mut);margin-top:6px}
+.aksi{display:flex;gap:8px;margin-top:10px}
+.aksi button,.aksi a{font:600 13px inherit;font-family:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--pri);text-decoration:none}
+.kosong{text-align:center;color:var(--mut);padding:30px 0}
+.skel{height:92px;border-radius:18px;margin-top:12px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:kilau 1.2s infinite}
+@keyframes kilau{to{background-position:-200% 0}}
+.fab{position:fixed;right:18px;bottom:20px;background:var(--pri);color:#fff;border:0;border-radius:30px;padding:15px 22px;font:800 15px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(15,157,107,.45);z-index:900}
+.tirai{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:1000}
+.tirai.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px 26px;transform:translateY(100%);transition:.3s;z-index:1001;max-width:600px;margin:auto}
+.sheet.on{transform:none}
+.gagang{width:42px;height:5px;background:var(--line);border-radius:5px;margin:0 auto 14px}
+.sheet h3{margin:0 0 12px}
+.sheet input,.sheet select{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.utama{width:100%;padding:15px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:800 16px inherit;font-family:inherit}
+.pilih{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pilih button{padding:14px 4px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--tx);font:700 13px inherit;font-family:inherit}
+.pilih button.on[data-s=tersedia]{border-color:var(--ok);background:#16a36a22}
+.pilih button.on[data-s=menipis]{border-color:var(--warn);background:#e8a00822}
+.pilih button.on[data-s=habis]{border-color:var(--bad);background:#e5484d22}
+.keluar{background:none;border:0;color:var(--bad);font:600 14px inherit;font-family:inherit;margin-top:12px;width:100%}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;transition:.3s;z-index:2000;max-width:90%}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><span class="logo">⛽ SIPERTA</span><button class="pill" id="btnAkun">Masuk</button></div>
+  <p class="sub">Cek ketersediaan Pertalite di SPBU terdekat sebelum berangkat.</p>
+</header>
+<main>
+  <div id="peta"></div>
+  <label class="search">🔍 <input id="cari" placeholder="Cari nama SPBU..."></label>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="semua">Semua</button>
+    <button class="chip" data-f="tersedia">🟢 Tersedia</button>
+    <button class="chip" data-f="menipis">🟡 Menipis</button>
+    <button class="chip" data-f="habis">🔴 Habis</button>
+  </div>
+  <div id="daftar"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</main>
+
+<button class="fab" id="fab">＋ Lapor</button>
+<div class="tirai" id="tirai"></div>
+<div class="sheet" id="sheet">
+  <div class="gagang"></div>
+  <div id="panelMasuk">
+    <h3>Masuk untuk melapor</h3>
+    <input id="email" type="email" placeholder="Email" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="utama" id="btnMasuk">Masuk</button>
+  </div>
+  <div id="panelLapor" hidden>
+    <h3>Lapor status Pertalite</h3>
+    <select id="spbuId"></select>
+    <div class="pilih" id="pilih">
+      <button data-s="tersedia" class="on">🟢 Tersedia</button>
+      <button data-s="menipis">🟡 Menipis</button>
+      <button data-s="habis">🔴 Habis</button>
+    </div>
+    <button class="utama" id="btnLapor">Kirim laporan</button>
+    <button class="keluar" id="btnKeluar">Keluar dari akun</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API = '/api';
+const warna = {tersedia:'#16a36a', menipis:'#e8a008', habis:'#e5484d'};
+const emoji = {tersedia:'✅', menipis:'⚠️', habis:'⛔'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = localStorage.getItem('token'), data = [], filter = 'semua', status = 'tersedia', markers = {};
+
+// Peta (ubah koordinat tengah kota di sini)
+const peta = L.map('peta', {zoomControl:false}).setView([-6.2, 106.82], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(peta);
+
+async function api(path, opt = {}) {
+  const res = await fetch(API + path, {...opt, headers:{'Content-Type':'application/json','Accept':'application/json',...(token ? {Authorization:'Bearer ' + token} : {})}});
+  const d = await res.json();
+  if (!res.ok) throw new Error(d.message || 'Terjadi kesalahan');
+  return d;
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2600); }
+function lalu(w) {
+  const m = Math.round((Date.now() - new Date(w)) / 60000);
+  return m < 1 ? 'baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : Math.floor(m / 1440) + ' hari lalu';
+}
+
+function tampil() {
+  const q = $('cari').value.toLowerCase();
+  const list = data.filter(s => (filter === 'semua' || s.status === filter) && s.nama.toLowerCase().includes(q));
+  $('daftar').innerHTML = list.length ? list.map((s, i) => `
+    <div class="kartu ${s.status}" style="animation-delay:${i * 60}ms">
+      <div class="ikon">${emoji[s.status]}</div>
+      <div class="isi"><b>${esc(s.nama)}</b><p>${esc(s.alamat)}</p>
+        <span class="badge">${s.status}</span>
+        ${s.laporan_warga_terbaru ? `<div class="warga">👥 Warga melapor “${esc(s.laporan_warga_terbaru.status)}” · ${lalu(s.laporan_warga_terbaru.created_at)}</div>` : ''}
+        <div class="aksi"><button onclick="fokus(${s.id})">📍 Lihat di peta</button>
+        <a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">🧭 Petunjuk arah</a></div>
+      </div></div>`).join('') : '<div class="kosong">😕 Tidak ada SPBU yang cocok.</div>';
+}
+function fokus(id) { const m = markers[id]; if (m) { window.scrollTo({top:0, behavior:'smooth'}); peta.flyTo(m.getLatLng(), 16); m.openPopup(); } }
+
+async function muat() {
+  data = await api('/spbu');
+  Object.values(markers).forEach(m => m.remove()); markers = {};
+  data.forEach(s => markers[s.id] = L.circleMarker([s.lat, s.lng], {radius:11, color:'#fff', weight:3, fillColor:warna[s.status], fillOpacity:1})
+    .addTo(peta).bindPopup(`<b>${esc(s.nama)}</b><br>Pertalite: ${s.status}`));
+  $('spbuId').innerHTML = data.map(s => `<option value="${s.id}">${esc(s.nama)}</option>`).join('');
+  tampil();
+}
+
+function sheet(b) { $('sheet').classList.toggle('on', b); $('tirai').classList.toggle('on', b); }
+function panel() {
+  $('panelMasuk').hidden = !!token; $('panelLapor').hidden = !token;
+  $('btnAkun').textContent = token ? 'Akun ✓' : 'Masuk';
+}
+
+$('fab').onclick = $('btnAkun').onclick = () => sheet(true);
+$('tirai').onclick = () => sheet(false);
+$('cari').oninput = tampil;
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); tampil(); };
+$('pilih').onclick = e => { const b = e.target.closest('button'); if (!b) return; status = b.dataset.s; document.querySelectorAll('#pilih button').forEach(c => c.classList.toggle('on', c === b)); };
+
+$('btnMasuk').onclick = async () => {
+  try {
+    const d = await api('/login', {method:'POST', body:JSON.stringify({email:$('email').value, password:$('password').value})});
+    token = d.token; localStorage.setItem('token', token); panel(); toast('Berhasil masuk 👋');
+  } catch (e) { toast(e.message); }
+};
+$('btnLapor').onclick = async () => {
+  try {
+    await api('/laporan', {method:'POST', body:JSON.stringify({spbu_id:$('spbuId').value, status})});
+    sheet(false); toast('Laporan terkirim, terima kasih! 🙌'); muat();
+  } catch (e) { toast(e.message); }
+};
+$('btnKeluar').onclick = async () => {
+  try { await api('/logout', {method:'POST'}); } catch (e) {}
+  token = null; localStorage.removeItem('token'); panel(); sheet(false); toast('Anda sudah keluar.');
+};
+
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => peta.setView([p.coords.latitude, p.coords.longitude], 14));
+panel(); muat().catch(() => { $('daftar').innerHTML = '<div class="kosong">Gagal memuat data. Pastikan server menyala.</div>'; });
+</script>
+</body>
+</html>
