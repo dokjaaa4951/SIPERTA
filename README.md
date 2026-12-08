@@ -28,4 +28,4 @@ Pewarisan: model mewarisi Model/Authenticatable. Polimorfisme: WargaPelapor dan 
 mengimplementasikan laporkan() dengan perilaku berbeda, dipilih oleh User::pelapor().
 
 CATATAN
-Data SPBU di seeder hanyalah contoh, ganti dengan SPBU nyata. Tampilan HP memuat Leaflet dari internet.
+Tampilan HP akan memuat Leaflet dari internet.
