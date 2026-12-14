@@ -18,15 +18,6 @@ Teknologi yang Digunakan
 - Peta: Leaflet
 - Database: SQLite sebagai konfigurasi awal Laravel; MySQL dapat digunakan dengan menyesuaikan konfigurasi .env.
 - Data awal SPBU: berkas database/data/spbu.csv
-Tampilan Aplikasi
-Bagian berikut dapat diisi dengan tangkapan layar aplikasi setelah dokumentasi visual selesai diambil.
-- (Gambar tampilan halaman utama pada laptop)
-- (Gambar tampilan peta dan daftar SPBU pada laptop)
-- (Gambar tampilan aplikasi pada HP)
-- (Gambar tampilan halaman masuk)
-- (Gambar tampilan akun warga dan formulir laporan)
-- (Gambar tampilan akun petugas dan formulir laporan)
-- (Gambar tampilan hasil perubahan status SPBU)
 Persyaratan
 Pastikan perangkat telah memasang:
 1. PHP 8.2 atau versi yang kompatibel dengan proyek.
