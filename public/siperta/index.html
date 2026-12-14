@@ -2,183 +2,402 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f9d6b">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#006C48">
 <title>SIPERTA</title>
+<script>
+  // Mode gelap: ikuti pilihan terakhir, atau pengaturan perangkat
+  try {
+    var t = localStorage.getItem('tema');
+    if (t === 'gelap' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  } catch (e) {}
+</script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+      'brand-emerald': '#006C48', 'on-brand-emerald': '#FFFFFF',
+      'status-available': '#22C55E', 'status-available-surface': '#12291B', 'on-status-available-surface': '#86EFAC',
+      'status-low': '#EAB308', 'status-low-surface': '#29220B', 'on-status-low-surface': '#FDE047',
+      'status-empty': '#EF4444', 'status-empty-surface': '#2D1313', 'on-status-empty-surface': '#FCA5A5',
+      'light-primary': '#006A46', 'light-primary-container': '#00855A',
+      'light-secondary-container': '#C0E9D0', 'light-on-secondary-container': '#456A56',
+      'light-error': '#BA1A1A', 'light-error-container': '#FFDAD6',
+      'light-surface': '#F5FBF4', 'light-surface-container-lowest': '#FFFFFF', 'light-surface-container-low': '#F0F5EF',
+      'light-surface-container': '#EAEFE9', 'light-surface-container-high': '#E4EAE3', 'light-surface-container-highest': '#DEE4DE',
+      'light-on-surface': '#171D19', 'light-on-surface-variant': '#3E4942', 'light-outline': '#6E7A72', 'light-outline-variant': '#BDCAC0',
+      'dark-primary': '#71DAA8', 'dark-secondary-container': '#294E3B', 'dark-on-secondary-container': '#96BEA7',
+      'dark-error': '#FFB4AB', 'dark-error-container': '#93000A',
+      'dark-surface': '#0F1511', 'dark-surface-container-lowest': '#0A0F0C', 'dark-surface-container-low': '#171D19',
+      'dark-surface-container': '#1B211D', 'dark-surface-container-high': '#262B27', 'dark-surface-container-highest': '#303632',
+      'dark-on-surface': '#DEE4DE', 'dark-on-surface-variant': '#BDCAC0', 'dark-outline': '#87948B', 'dark-outline-variant': '#3E4942',
+    },
+    borderRadius: { 'sm': '6px', 'DEFAULT': '10px', 'md': '12px', 'lg': '16px', 'xl': '24px', 'full': '9999px' },
+    spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px', 'gutter-lg': '24px', 'gutter-xl': '32px' },
+    fontFamily: { 'headline': ['"Jost"', 'sans-serif'], 'title': ['"Instrument Sans"', 'sans-serif'], 'body': ['"Instrument Sans"', 'sans-serif'], 'label': ['"Instrument Sans"', 'sans-serif'] },
+    fontSize: {
+      'display-lg': ['40px', { lineHeight: '48px', fontWeight: '700' }],
+      'headline-lg': ['28px', { lineHeight: '34px', fontWeight: '700' }],
+      'headline-md': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+      'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+      'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+      'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+      'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+      'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+    },
+    transitionDuration: { 'state-change': '150ms', 'surface-enter': '220ms' },
+    transitionTimingFunction: { 'state-change': 'ease-out', 'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)' },
+  } },
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Jost:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#f3f7f5;--card:#fff;--tx:#14231c;--mut:#667a70;--pri:#0f9d6b;--pri2:#0b7a53;--line:#e2ebe6;--ok:#16a36a;--warn:#e8a008;--bad:#e5484d;--sh:0 6px 20px rgba(15,60,40,.08)}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#17221c;--tx:#e8f2ed;--mut:#93a89d;--line:#25352c;--sh:0 6px 20px rgba(0,0,0,.4)}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:90px}
-header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:22px 18px 56px;border-radius:0 0 28px 28px}
-.bar{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
-.sub{margin:6px 0 0;opacity:.9;font-size:14px}
-.pill{background:rgba(255,255,255,.2);border:0;color:#fff;padding:8px 14px;border-radius:20px;font:600 13px inherit;font-family:inherit}
-main{max-width:600px;margin:-40px auto 0;padding:0 14px}
-#peta{height:230px;border-radius:20px;box-shadow:var(--sh);border:3px solid var(--card);z-index:0}
-.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;margin:14px 0 10px;box-shadow:var(--sh)}
-.search input{flex:1;border:0;background:none;padding:14px 0;font:inherit;color:var(--tx);outline:0;font-size:15px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;font:600 13px inherit;font-family:inherit;white-space:nowrap;transition:.2s}
-.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.kartu{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--sh);display:flex;gap:12px;animation:naik .4s both;transition:transform .15s}
-.kartu:active{transform:scale(.98)}
-@keyframes naik{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.ikon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
-.tersedia .ikon{background:#16a36a22}.menipis .ikon{background:#e8a00822}.habis .ikon{background:#e5484d22}
-.isi{flex:1;min-width:0}
-.isi b{font-size:16px}.isi p{margin:3px 0 8px;color:var(--mut);font-size:13px}
-.badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;text-transform:capitalize}
-.tersedia .badge{background:var(--ok)}.menipis .badge{background:var(--warn)}.habis .badge{background:var(--bad)}
-.warga{font-size:12px;color:var(--mut);margin-top:6px}
-.aksi{display:flex;gap:8px;margin-top:10px}
-.aksi button,.aksi a{font:600 13px inherit;font-family:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--pri);text-decoration:none}
-.kosong{text-align:center;color:var(--mut);padding:30px 0}
-.skel{height:92px;border-radius:18px;margin-top:12px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:kilau 1.2s infinite}
-@keyframes kilau{to{background-position:-200% 0}}
-.fab{position:fixed;right:18px;bottom:20px;background:var(--pri);color:#fff;border:0;border-radius:30px;padding:15px 22px;font:800 15px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(15,157,107,.45);z-index:900}
-.tirai{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:1000}
-.tirai.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px 26px;transform:translateY(100%);transition:.3s;z-index:1001;max-width:600px;margin:auto}
-.sheet.on{transform:none}
-.gagang{width:42px;height:5px;background:var(--line);border-radius:5px;margin:0 auto 14px}
-.sheet h3{margin:0 0 12px}
-.sheet input,.sheet select{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
-.utama{width:100%;padding:15px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:800 16px inherit;font-family:inherit}
-.pilih{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.pilih button{padding:14px 4px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--tx);font:700 13px inherit;font-family:inherit}
-.pilih button.on[data-s=tersedia]{border-color:var(--ok);background:#16a36a22}
-.pilih button.on[data-s=menipis]{border-color:var(--warn);background:#e8a00822}
-.pilih button.on[data-s=habis]{border-color:var(--bad);background:#e5484d22}
-.keluar{background:none;border:0;color:var(--bad);font:600 14px inherit;font-family:inherit;margin-top:12px;width:100%}
-#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;transition:.3s;z-index:2000;max-width:90%}
-#toast.on{transform:translate(-50%,0)}
+  .material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle}
+  .ikon-isi{font-variation-settings:'FILL' 1}
+  .dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+  .leaflet-popup-content{font-family:'Instrument Sans',sans-serif}
 </style>
 </head>
-<body>
-<header>
-  <div class="bar"><span class="logo">⛽ SIPERTA</span><button class="pill" id="btnAkun">Masuk</button></div>
-  <p class="sub">Cek ketersediaan Pertalite di SPBU terdekat sebelum berangkat.</p>
-</header>
-<main>
-  <div id="peta"></div>
-  <label class="search">🔍 <input id="cari" placeholder="Cari nama SPBU..."></label>
-  <div class="chips" id="chips">
-    <button class="chip on" data-f="semua">Semua</button>
-    <button class="chip" data-f="tersedia">🟢 Tersedia</button>
-    <button class="chip" data-f="menipis">🟡 Menipis</button>
-    <button class="chip" data-f="habis">🔴 Habis</button>
-  </div>
-  <div id="daftar"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-</main>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col max-w-md lg:max-w-6xl mx-auto relative">
 
-<button class="fab" id="fab">＋ Lapor</button>
-<div class="tirai" id="tirai"></div>
-<div class="sheet" id="sheet">
-  <div class="gagang"></div>
-  <div id="panelMasuk">
-    <h3>Masuk untuk melapor</h3>
-    <input id="email" type="email" placeholder="Email" autocomplete="username">
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <button class="utama" id="btnMasuk">Masuk</button>
-  </div>
-  <div id="panelLapor" hidden>
-    <h3>Lapor status Pertalite</h3>
-    <select id="spbuId"></select>
-    <div class="pilih" id="pilih">
-      <button data-s="tersedia" class="on">🟢 Tersedia</button>
-      <button data-s="menipis">🟡 Menipis</button>
-      <button data-s="habis">🔴 Habis</button>
+  <!-- Header -->
+  <header class="bg-brand-emerald text-white rounded-b-xl px-gutter-md pt-gutter-md pb-12 shadow-md">
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-white dark:bg-dark-surface-container-lowest flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-title-lg ikon-isi">local_gas_station</span>
+        </div>
+        <span class="font-headline text-headline-md tracking-tight">SIPERTA</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" id="theme-toggle" aria-label="Ganti mode terang atau gelap" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">
+          <span id="theme-icon" class="material-symbols-outlined text-title-md">dark_mode</span>
+        </button>
+        <button type="button" id="btn-akun" class="inline-flex items-center px-gutter-md py-2 rounded-full bg-white dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface shadow-sm font-label text-label-md">
+          <span id="label-akun">Masuk</span>
+        </button>
+      </div>
     </div>
-    <button class="utama" id="btnLapor">Kirim laporan</button>
-    <button class="keluar" id="btnKeluar">Keluar dari akun</button>
-  </div>
+    <p class="font-body text-body-md mt-gutter-sm opacity-95">Pantau ketersediaan Pertalite di SPBU terdekat sebelum berangkat.</p>
+  </header>
+
+  <!-- Konten -->
+  <main class="flex-1 px-gutter-md -mt-8 pb-24 flex flex-col gap-gutter-md">
+    <section aria-label="Peta lokasi SPBU" class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl overflow-hidden shadow-md">
+      <div id="peta" class="w-full h-48 lg:h-80 isolate bg-light-surface-container dark:bg-dark-surface-container-lowest"></div>
+    </section>
+
+    <label class="block">
+      <span class="sr-only">Cari nama SPBU</span>
+      <span class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none">search</span>
+        <input id="cari" type="search" placeholder="Cari nama SPBU..." class="w-full pl-10 pr-gutter-md py-3 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder-light-outline dark:placeholder-dark-outline font-body text-body-md shadow-sm focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+      </span>
+    </label>
+
+    <div id="chips" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter status ketersediaan">
+      <button type="button" data-filter="semua" class="filter-chip">Semua</button>
+      <button type="button" data-filter="tersedia" class="filter-chip"><span class="w-2 h-2 rounded-full bg-status-available"></span>Tersedia</button>
+      <button type="button" data-filter="menipis" class="filter-chip"><span class="w-2 h-2 rounded-full bg-status-low"></span>Menipis</button>
+      <button type="button" data-filter="habis" class="filter-chip"><span class="w-2 h-2 rounded-full bg-status-empty"></span>Habis</button>
+    </div>
+
+    <section id="station-list" aria-label="Daftar SPBU" class="flex flex-col gap-gutter-md lg:grid lg:grid-cols-3"></section>
+    <nav id="halaman" aria-label="Halaman daftar" class="hidden"></nav>
+  </main>
+
+  <!-- Tombol Lapor -->
+  <button type="button" id="fab" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-gutter-xs px-gutter-lg py-3.5 rounded-full bg-brand-emerald text-white hover:bg-light-primary-container shadow-lg transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-title-lg">add</span>
+    <span class="font-label text-label-lg">Lapor</span>
+  </button>
 </div>
-<div id="toast"></div>
+
+<!-- Scrim + Bottom sheet -->
+<div id="scrim" class="fixed inset-0 z-40 bg-dark-surface-container-lowest/60 opacity-0 pointer-events-none transition-opacity duration-surface-enter"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Panel masuk dan lapor" class="fixed bottom-0 left-0 right-0 z-50 max-w-md mx-auto translate-y-full transition-transform duration-surface-enter ease-surface-enter bg-light-surface-container-lowest dark:bg-dark-surface-container border-t border-light-outline-variant dark:border-dark-outline-variant rounded-t-xl px-gutter-lg pt-gutter-sm pb-gutter-xl shadow-2xl">
+  <div class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant mx-auto my-1 mb-gutter-md"></div>
+
+  <!-- Panel masuk -->
+  <div id="panel-masuk" class="hidden">
+    <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-md">Masuk ke Akun</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Masuk untuk melaporkan atau memperbarui stok SPBU.</p>
+      </div>
+      <button type="button" data-tutup aria-label="Tutup" class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-title-md">close</span></button>
+    </div>
+    <form id="form-masuk" class="flex flex-col gap-gutter-md">
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md">Email</span>
+        <span class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none">mail</span>
+          <input id="email" type="email" required autocomplete="username" placeholder="nama@email.com" class="w-full pl-10 pr-gutter-md py-3 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </span>
+      </label>
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="password" class="font-label text-label-md">Kata Sandi</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none">lock</span>
+          <input id="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-11 py-3 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+          <button type="button" id="btn-mata" aria-label="Tampilkan kata sandi" class="absolute right-3 inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant"><span id="ikon-mata" class="material-symbols-outlined text-title-md">visibility</span></button>
+        </div>
+      </div>
+      <button type="submit" class="w-full inline-flex items-center justify-center py-3.5 px-gutter-lg rounded-full bg-brand-emerald text-white hover:bg-light-primary-container shadow-md transition-colors duration-state-change font-label text-label-lg">Masuk</button>
+      <p class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Petugas SPBU: gunakan email petugasNO@siperta.test, dengan NO adalah nomor SPBU pada kartu (contoh: petugas17@siperta.test untuk SPBU No. 17).</p>
+    </form>
+  </div>
+
+  <!-- Panel lapor -->
+  <div id="panel-lapor" class="hidden">
+    <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-md">Lapor Ketersediaan</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Bantu pengendara lain dengan info stok terbaru.</p>
+      </div>
+      <button type="button" data-tutup aria-label="Tutup" class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-title-md">close</span></button>
+    </div>
+    <form id="form-lapor" class="flex flex-col gap-gutter-md">
+      <p id="info-petugas" class="font-body text-body-md text-light-primary dark:text-dark-primary"></p>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md">Pilih SPBU</span>
+        <select id="spbu-id" class="w-full px-gutter-md py-3 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"></select>
+      </label>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md">Status Pertalite Saat Ini</span>
+        <div id="pilih" class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-choice="tersedia"><span class="w-3 h-3 rounded-full bg-status-available"></span><span class="font-label text-label-md">Tersedia</span></button>
+          <button type="button" data-choice="menipis"><span class="w-3 h-3 rounded-full bg-status-low"></span><span class="font-label text-label-md">Menipis</span></button>
+          <button type="button" data-choice="habis"><span class="w-3 h-3 rounded-full bg-status-empty"></span><span class="font-label text-label-md">Habis</span></button>
+        </div>
+      </div>
+      <button type="submit" class="w-full inline-flex items-center justify-center py-3.5 px-gutter-lg rounded-full bg-brand-emerald text-white hover:bg-light-primary-container shadow-md transition-colors duration-state-change font-label text-label-lg">Kirim laporan</button>
+      <button type="button" id="btn-keluar" class="w-full inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full text-light-error dark:text-dark-error hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/30 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md">logout</span><span class="font-label text-label-md">Keluar dari akun</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- Notifikasi -->
+<div id="toast" class="fixed left-1/2 top-4 z-[60] -translate-x-1/2 -translate-y-24 max-w-[90%] px-gutter-md py-3 rounded-lg bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-body text-body-md shadow-lg transition-transform duration-surface-enter ease-surface-enter"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const API = '/api';
-const warna = {tersedia:'#16a36a', menipis:'#e8a008', habis:'#e5484d'};
-const emoji = {tersedia:'✅', menipis:'⚠️', habis:'⛔'};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token = localStorage.getItem('token'), data = [], filter = 'semua', status = 'tersedia', markers = {};
+let token = localStorage.getItem('token'), akun = JSON.parse(localStorage.getItem('akun') || 'null'), data = [], filter = 'semua', cari = '', pilihan = 'tersedia', markers = {}, hal = 1;
 
-// Peta (ubah koordinat tengah kota di sini)
+const META = {
+  tersedia: {icon:'check_circle', ic:'text-status-available', badge:'bg-status-available-surface text-on-status-available-surface', dot:'bg-status-available', label:'Tersedia', warna:'#22C55E',
+             aktif:'border-2 border-status-available bg-status-available-surface text-on-status-available-surface'},
+  menipis:  {icon:'warning', ic:'text-status-low', badge:'bg-status-low-surface text-on-status-low-surface', dot:'bg-status-low', label:'Menipis', warna:'#EAB308',
+             aktif:'border-2 border-status-low bg-status-low-surface text-on-status-low-surface'},
+  habis:    {icon:'cancel', ic:'text-status-empty', badge:'bg-status-empty-surface text-on-status-empty-surface', dot:'bg-status-empty', label:'Habis', warna:'#EF4444',
+             aktif:'border-2 border-status-empty bg-status-empty-surface text-on-status-empty-surface'},
+};
+
+// ---------- Peta ----------
 const peta = L.map('peta', {zoomControl:false}).setView([-6.2, 106.82], 12);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(peta);
 
+// ---------- Utilitas ----------
 async function api(path, opt = {}) {
-  const res = await fetch(API + path, {...opt, headers:{'Content-Type':'application/json','Accept':'application/json',...(token ? {Authorization:'Bearer ' + token} : {})}});
-  const d = await res.json();
-  if (!res.ok) throw new Error(d.message || 'Terjadi kesalahan');
+  let res;
+  try {
+    res = await fetch(API + path, {...opt, headers:{'Content-Type':'application/json','Accept':'application/json',...(token ? {Authorization:'Bearer ' + token} : {})}});
+  } catch (e) {
+    throw new Error('Tidak dapat terhubung ke server. Pastikan server menyala.');
+  }
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.message || 'Terjadi kesalahan (kode ' + res.status + ')');
   return d;
 }
-function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2600); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('-translate-y-24'); setTimeout(() => e.classList.add('-translate-y-24'), 2600); }
 function lalu(w) {
   const m = Math.round((Date.now() - new Date(w)) / 60000);
   return m < 1 ? 'baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : Math.floor(m / 1440) + ' hari lalu';
 }
 
-function tampil() {
-  const q = $('cari').value.toLowerCase();
-  const list = data.filter(s => (filter === 'semua' || s.status === filter) && s.nama.toLowerCase().includes(q));
-  $('daftar').innerHTML = list.length ? list.map((s, i) => `
-    <div class="kartu ${s.status}" style="animation-delay:${i * 60}ms">
-      <div class="ikon">${emoji[s.status]}</div>
-      <div class="isi"><b>${esc(s.nama)}</b><p>${esc(s.alamat)}</p>
-        <span class="badge">${s.status}</span>
-        ${s.laporan_warga_terbaru ? `<div class="warga">👥 Warga melapor “${esc(s.laporan_warga_terbaru.status)}” · ${lalu(s.laporan_warga_terbaru.created_at)}</div>` : ''}
-        <div class="aksi"><button onclick="fokus(${s.id})">📍 Lihat di peta</button>
-        <a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">🧭 Petunjuk arah</a></div>
-      </div></div>`).join('') : '<div class="kosong">😕 Tidak ada SPBU yang cocok.</div>';
-}
-function fokus(id) { const m = markers[id]; if (m) { window.scrollTo({top:0, behavior:'smooth'}); peta.flyTo(m.getLatLng(), 16); m.openPopup(); } }
+// ---------- Daftar SPBU ----------
+const kartu = s => {
+  const m = META[s.status], w = s.laporan_warga_terbaru;
+  return `
+  <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
+    <header class="flex items-start justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <span class="material-symbols-outlined ikon-isi text-headline-md ${m.ic} shrink-0">${m.icon}</span>
+        <h2 class="font-title text-title-lg">${esc(s.nama)}</h2>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full ${m.badge} shrink-0">
+        <span class="w-2 h-2 rounded-full ${m.dot}"></span><span class="font-label text-label-md">${m.label}</span>
+      </span>
+    </header>
+    <div class="flex flex-col gap-gutter-xs">
+      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"><b>No. ${s.id}</b> · ${esc(s.alamat)}</p>
+      <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${w ? `Warga melapor ${esc(w.status)} ${lalu(w.created_at)}` : 'Belum ada laporan warga'}</p>
+    </div>
+    <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-2 gap-gutter-sm">
+      <button type="button" data-fokus="${s.id}" class="inline-flex items-center justify-center gap-gutter-xs py-2 px-3 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md">location_on</span><span class="font-label text-label-md">Lihat di peta</span></button>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" class="inline-flex items-center justify-center gap-gutter-xs py-2 px-3 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
+        <span class="material-symbols-outlined text-title-md">directions</span><span class="font-label text-label-md">Petunjuk arah</span></a>
+    </footer>
+  </article>`;
+};
+const info = (ikon, judul, teks, tombol) => `
+  <section class="lg:col-span-3 py-10 px-gutter-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-sm shadow-sm">
+    <div class="w-14 h-14 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high flex items-center justify-center">
+      <span class="material-symbols-outlined text-headline-lg text-light-outline dark:text-dark-outline">${ikon}</span></div>
+    <h2 class="font-title text-title-lg">${judul}</h2>
+    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${teks}</p>
+    ${tombol}
+  </section>`;
+const skeleton = () => Array(3).fill(`
+  <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm shadow-sm animate-pulse">
+    <div class="flex items-center justify-between"><div class="h-5 w-40 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high"></div><div class="h-6 w-20 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"></div></div>
+    <div class="h-4 w-56 rounded bg-light-surface-container dark:bg-dark-surface-container-high"></div>
+    <div class="h-3.5 w-44 rounded bg-light-surface-container dark:bg-dark-surface-container-high"></div>
+    <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-2 gap-gutter-sm"><div class="h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high"></div><div class="h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high"></div></div>
+  </article>`).join('');
 
-async function muat() {
-  data = await api('/spbu');
-  Object.values(markers).forEach(m => m.remove()); markers = {};
-  data.forEach(s => markers[s.id] = L.circleMarker([s.lat, s.lng], {radius:11, color:'#fff', weight:3, fillColor:warna[s.status], fillOpacity:1})
-    .addTo(peta).bindPopup(`<b>${esc(s.nama)}</b><br>Pertalite: ${s.status}`));
-  $('spbuId').innerHTML = data.map(s => `<option value="${s.id}">${esc(s.nama)}</option>`).join('');
+function tersaring() {
+  const k = cari.toLowerCase();
+  return data.filter(s => (filter === 'semua' || s.status === filter) && (!k || s.nama.toLowerCase().includes(k) || s.alamat.toLowerCase().includes(k) || String(s.id) === k));
+}
+const DESKTOP = matchMedia('(min-width:1024px)'), PER_HAL = 30; // laptop: 3 kolom x 10 baris
+function tampil() {
+  const list = tersaring();
+  Object.entries(markers).forEach(([id, m]) => list.some(s => String(s.id) === id) ? m.addTo(peta) : m.remove());
+  hal = Math.min(hal, Math.max(1, Math.ceil(list.length / PER_HAL)));
+  const tampilan = DESKTOP.matches ? list.slice((hal - 1) * PER_HAL, hal * PER_HAL) : list; // HP: tampil semua
+  $('station-list').innerHTML = list.length ? tampilan.map(kartu).join('')
+    : info('sentiment_dissatisfied', 'Tidak ada SPBU yang cocok.', 'Coba periksa ejaan nama SPBU atau ubah filter status untuk melihat lokasi lainnya.',
+        '<button type="button" id="btn-reset" class="mt-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">Tampilkan semua SPBU</button>');
+  halamanNav(list.length);
+}
+function halamanNav(n) {
+  const jml = Math.ceil(n / PER_HAL), nav = $('halaman');
+  if (!DESKTOP.matches || jml < 2) { nav.className = 'hidden'; return; }
+  const tbl = 'inline-flex items-center px-gutter-md py-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md disabled:opacity-40';
+  nav.className = 'flex items-center justify-center gap-gutter-md';
+  nav.innerHTML = `<button type="button" data-hal="${hal - 1}" class="${tbl}" ${hal <= 1 ? 'disabled' : ''}>Sebelumnya</button>
+    <span class="font-label text-label-md">Halaman ${hal} dari ${jml}</span>
+    <button type="button" data-hal="${hal + 1}" class="${tbl}" ${hal >= jml ? 'disabled' : ''}>Berikutnya</button>`;
+}
+
+const CHIP = 'filter-chip inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full font-label text-label-md shadow-sm transition-colors duration-state-change ';
+const CHIP_ON = 'bg-brand-emerald text-white';
+const CHIP_OFF = 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface';
+function setFilter(f) {
+  filter = f; hal = 1;
+  document.querySelectorAll('.filter-chip').forEach(b => b.className = CHIP + (b.dataset.filter === f ? CHIP_ON : CHIP_OFF));
   tampil();
 }
 
-function sheet(b) { $('sheet').classList.toggle('on', b); $('tirai').classList.toggle('on', b); }
-function panel() {
-  $('panelMasuk').hidden = !!token; $('panelLapor').hidden = !token;
-  $('btnAkun').textContent = token ? 'Akun ✓' : 'Masuk';
+function fokus(id) {
+  const m = markers[id]; if (!m) return;
+  m.addTo(peta); window.scrollTo({top:0, behavior:'smooth'}); peta.flyTo(m.getLatLng(), 16); m.openPopup();
 }
 
-$('fab').onclick = $('btnAkun').onclick = () => sheet(true);
-$('tirai').onclick = () => sheet(false);
-$('cari').oninput = tampil;
-$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); tampil(); };
-$('pilih').onclick = e => { const b = e.target.closest('button'); if (!b) return; status = b.dataset.s; document.querySelectorAll('#pilih button').forEach(c => c.classList.toggle('on', c === b)); };
+async function muat() {
+  $('station-list').innerHTML = skeleton();
+  try {
+    data = await api('/spbu');
+  } catch (e) {
+    $('station-list').innerHTML = info('cloud_off', 'Gagal memuat data.', 'Pastikan server menyala dan koneksi internet tersedia.',
+      '<button type="button" id="btn-ulang" class="mt-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">Coba lagi</button>');
+    return;
+  }
+  Object.values(markers).forEach(m => m.remove()); markers = {};
+  data.forEach(s => markers[s.id] = L.circleMarker([s.lat, s.lng], {radius:10, color:'#fff', weight:3, fillColor:META[s.status].warna, fillOpacity:1})
+    .bindPopup(`<b>${esc(s.nama)}</b><br>Pertalite: ${META[s.status].label}`));
+  if (data.length) peta.fitBounds(L.latLngBounds(data.map(s => [s.lat, s.lng])), {padding:[30, 30], maxZoom:15});
+  isiSpbu();
+  tampil();
+}
 
-$('btnMasuk').onclick = async () => {
+// ---------- Bottom sheet ----------
+function panel() {
+  $('panel-masuk').classList.toggle('hidden', !!token);
+  $('panel-lapor').classList.toggle('hidden', !token);
+  $('label-akun').textContent = token ? 'Akun' : 'Masuk';
+  isiSpbu();
+}
+// Petugas hanya melihat SPBU miliknya; warga melihat semua
+function isiSpbu() {
+  const petugas = akun && akun.peran === 'petugas';
+  const milik = petugas ? data.filter(s => s.id === akun.spbu_id) : data;
+  $('spbu-id').innerHTML = milik.map(s => `<option value="${s.id}">No. ${s.id} - ${esc(s.nama)}</option>`).join('');
+  $('info-petugas').textContent = petugas && milik[0] ? 'Anda masuk sebagai petugas ' + milik[0].nama + ' (No. ' + milik[0].id + ').' : '';
+}
+function bukaSheet() { panel(); $('scrim').classList.remove('opacity-0', 'pointer-events-none'); $('sheet').classList.remove('translate-y-full'); }
+function tutupSheet() { $('scrim').classList.add('opacity-0', 'pointer-events-none'); $('sheet').classList.add('translate-y-full'); }
+
+const PIL = 'flex flex-col items-center gap-gutter-xs py-3 px-2 rounded-lg transition-colors duration-state-change ';
+const PIL_OFF = 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface';
+function setPilihan(p) {
+  pilihan = p;
+  document.querySelectorAll('#pilih button').forEach(b => b.className = PIL + (b.dataset.choice === p ? META[p].aktif : PIL_OFF));
+}
+
+// ---------- Event ----------
+$('fab').onclick = $('btn-akun').onclick = bukaSheet;
+$('scrim').onclick = tutupSheet;
+document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = tutupSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupSheet(); });
+$('cari').oninput = e => { cari = e.target.value; hal = 1; tampil(); };
+$('chips').onclick = e => { const b = e.target.closest('.filter-chip'); if (b) setFilter(b.dataset.filter); };
+$('pilih').onclick = e => { const b = e.target.closest('button'); if (b) setPilihan(b.dataset.choice); };
+$('station-list').onclick = e => {
+  const f = e.target.closest('[data-fokus]'); if (f) return fokus(f.dataset.fokus);
+  if (e.target.closest('#btn-reset')) { cari = ''; $('cari').value = ''; setFilter('semua'); }
+  if (e.target.closest('#btn-ulang')) muat();
+};
+$('halaman').onclick = e => {
+  const b = e.target.closest('[data-hal]');
+  if (b && !b.disabled) { hal = +b.dataset.hal; tampil(); $('station-list').scrollIntoView({behavior:'smooth', block:'start'}); }
+};
+DESKTOP.addEventListener('change', () => { tampil(); peta.invalidateSize(); });
+$('btn-mata').onclick = () => {
+  const p = $('password'), tampilkan = p.type === 'password';
+  p.type = tampilkan ? 'text' : 'password'; $('ikon-mata').textContent = tampilkan ? 'visibility_off' : 'visibility';
+};
+$('theme-toggle').onclick = () => {
+  const gelap = document.documentElement.classList.toggle('dark');
+  $('theme-icon').textContent = gelap ? 'light_mode' : 'dark_mode';
+  try { localStorage.setItem('tema', gelap ? 'gelap' : 'terang'); } catch (e) {}
+};
+
+$('form-masuk').onsubmit = async e => {
+  e.preventDefault();
   try {
     const d = await api('/login', {method:'POST', body:JSON.stringify({email:$('email').value, password:$('password').value})});
-    token = d.token; localStorage.setItem('token', token); panel(); toast('Berhasil masuk 👋');
-  } catch (e) { toast(e.message); }
+    token = d.token; localStorage.setItem('token', token); akun = d.user; localStorage.setItem('akun', JSON.stringify(d.user)); $('password').value = ''; panel(); toast('Berhasil masuk 👋');
+  } catch (err) { toast(err.message); }
 };
-$('btnLapor').onclick = async () => {
+$('form-lapor').onsubmit = async e => {
+  e.preventDefault();
   try {
-    await api('/laporan', {method:'POST', body:JSON.stringify({spbu_id:$('spbuId').value, status})});
-    sheet(false); toast('Laporan terkirim, terima kasih! 🙌'); muat();
-  } catch (e) { toast(e.message); }
+    await api('/laporan', {method:'POST', body:JSON.stringify({spbu_id:$('spbu-id').value, status:pilihan})});
+    tutupSheet(); toast('Laporan terkirim, terima kasih! 🙌'); muat();
+  } catch (err) { toast(err.message); }
 };
-$('btnKeluar').onclick = async () => {
+$('btn-keluar').onclick = async () => {
   try { await api('/logout', {method:'POST'}); } catch (e) {}
-  token = null; localStorage.removeItem('token'); panel(); sheet(false); toast('Anda sudah keluar.');
+  token = null; akun = null; localStorage.removeItem('token'); localStorage.removeItem('akun'); panel(); tutupSheet(); toast('Anda sudah keluar.');
 };
 
-if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => peta.setView([p.coords.latitude, p.coords.longitude], 14));
-panel(); muat().catch(() => { $('daftar').innerHTML = '<div class="kosong">Gagal memuat data. Pastikan server menyala.</div>'; });
+// ---------- Mulai ----------
+$('theme-icon').textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+setFilter('semua'); setPilihan('tersedia'); panel(); muat();
 </script>
 </body>
 </html>

@@ -15,14 +15,19 @@ class DatabaseSeeder extends Seeder
         array_shift($baris); // buang baris judul
 
         foreach ($baris as $b) {
-            Spbu::create([
-                'nama' => trim($b[0]),
-                'alamat' => trim($b[1]),
-                'lat' => trim($b[2]),
-                'lng' => trim($b[3]),
-                'status' => !empty(trim($b[4] ?? '')) ? strtolower(trim($b[4])) : 'tersedia',
-            ]);
-        }
+    $spbu = Spbu::create([
+        'nama' => trim($b[0]), 'alamat' => trim($b[1]),
+        'lat' => trim($b[2]), 'lng' => trim($b[3]),
+        'status' => !empty(trim($b[4] ?? '')) ? strtolower(trim($b[4])) : 'tersedia',
+    ]);
+    User::create([
+        'name' => 'Petugas ' . $spbu->nama,
+        'email' => 'petugas' . $spbu->id . '@siperta.test',
+        'password' => 'petugas123',
+        'peran' => 'petugas',
+        'spbu_id' => $spbu->id,
+    ]);
+}
 
         User::create(['name' => 'Warga Satu', 'email' => 'warga@siperta.test', 'password' => 'warga123']);
         User::create(['name' => 'Petugas Satu', 'email' => 'petugas@siperta.test', 'password' => 'petugas123', 'peran' => 'petugas', 'spbu_id' => 1]);
