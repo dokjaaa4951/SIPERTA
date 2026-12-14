@@ -1,5 +1,7 @@
 SIPERTA — Sistem Informasi Ketersediaan Pertalite
+
 SIPERTA merupakan aplikasi mobile web untuk menampilkan informasi ketersediaan Pertalite pada SPBU. Aplikasi menyediakan peta dan daftar SPBU, pencarian informasi SPBU, serta fitur pelaporan status ketersediaan bahan bakar. Sistem dibangun menggunakan Laravel sebagai backend dan REST API sebagai penghubung antara frontend dengan server.
+
 Fitur Utama
 - Menampilkan lokasi SPBU pada peta dan daftar SPBU.
 - Menampilkan informasi detail SPBU, termasuk alamat dan status ketersediaan Pertalite.
@@ -10,6 +12,7 @@ Fitur Utama
 - Laporan warga ditampilkan sebagai laporan warga terbaru dan tidak langsung mengubah status resmi SPBU.
 - Laporan dari petugas SPBU yang berwenang digunakan untuk memperbarui status resmi SPBU.
 - Menyediakan autentikasi berbasis token menggunakan Laravel Sanctum.
+
 Teknologi yang Digunakan
 - Backend: PHP dan Laravel
 - API: REST API
@@ -18,6 +21,7 @@ Teknologi yang Digunakan
 - Peta: Leaflet
 - Database: SQLite sebagai konfigurasi awal Laravel; MySQL dapat digunakan dengan menyesuaikan konfigurasi .env.
 - Data awal SPBU: berkas database/data/spbu.csv
+
 Persyaratan
 Pastikan perangkat telah memasang:
 1. PHP 8.2 atau versi yang kompatibel dengan proyek.
