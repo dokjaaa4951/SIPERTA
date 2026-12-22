@@ -108,6 +108,17 @@ tailwind.config = {
       <button type="button" data-filter="habis" class="filter-chip"><span class="w-2 h-2 rounded-full bg-status-empty"></span>Habis</button>
     </div>
 
+    <section id="panel-petugas" class="hidden bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-gutter-md shadow-sm">
+      <header class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md">Laporan Warga</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Periksa laporan untuk SPBU Anda.</p>
+        </div>
+        <button type="button" id="muat-laporan" class="px-gutter-md py-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Muat ulang</button>
+      </header>
+      <div id="daftar-laporan" class="flex flex-col gap-gutter-sm"></div>
+    </section>
+
     <section id="station-list" aria-label="Daftar SPBU" class="flex flex-col gap-gutter-md lg:grid lg:grid-cols-3"></section>
     <nav id="halaman" aria-label="Halaman daftar" class="hidden"></nav>
   </main>
@@ -328,8 +339,52 @@ async function muat() {
 function panel() {
   $('panel-masuk').classList.toggle('hidden', !!token);
   $('panel-lapor').classList.toggle('hidden', !token);
+  const petugas = !!(token && akun && akun.peran === 'petugas');
+  $('panel-petugas').classList.toggle('hidden', !petugas);
   $('label-akun').textContent = token ? 'Akun' : 'Masuk';
   isiSpbu();
+  if (petugas) muatLaporan();
+}
+async function muatLaporan() {
+  if (!token || !akun || akun.peran !== 'petugas') return;
+  const daftar = $('daftar-laporan');
+  daftar.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Memuat laporan...</p>';
+  try {
+    const laporan = await api('/petugas/laporan');
+    daftar.innerHTML = laporan.length ? laporan.map(item => {
+      const meta = META[item.status];
+      const sudahDiproses = item.status_verifikasi !== 'menunggu';
+      const badge = item.status_verifikasi === 'diterima'
+        ? 'bg-status-available-surface text-on-status-available-surface'
+        : item.status_verifikasi === 'ditolak'
+          ? 'bg-status-empty-surface text-on-status-empty-surface'
+          : 'bg-status-low-surface text-on-status-low-surface';
+      return `<article class="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+        <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+          <div>
+            <h3 class="font-title text-title-md">${esc(item.spbu.nama)}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pelapor: ${esc(item.user.name)}</p>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pertalite: ${esc(meta.label)} · ${lalu(item.created_at)}</p>
+          </div>
+          <span class="rounded-full px-3 py-1 font-label text-label-sm ${badge}">${esc(item.status_verifikasi)}</span>
+        </div>
+        ${sudahDiproses ? '' : `<div class="mt-gutter-sm flex gap-gutter-sm">
+          <button type="button" data-proses="verifikasi" data-laporan="${item.id}" class="rounded-full bg-status-available px-gutter-md py-2 font-label text-label-md text-white">Verifikasi</button>
+          <button type="button" data-proses="tolak" data-laporan="${item.id}" class="rounded-full bg-status-empty px-gutter-md py-2 font-label text-label-md text-white">Tolak</button>
+        </div>`}
+      </article>`;
+    }).join('') : '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Belum ada laporan warga untuk SPBU Anda.</p>';
+  } catch (e) {
+    daftar.innerHTML = `<p class="font-body text-body-md text-light-error dark:text-dark-error">${esc(e.message)} <button type="button" data-muat-laporan class="underline">Coba lagi</button></p>`;
+  }
+}
+async function prosesLaporan(id, aksi) {
+  try {
+    await api(`/petugas/laporan/${id}/${aksi}`, {method:'PATCH'});
+    toast(aksi === 'verifikasi' ? 'Laporan berhasil diverifikasi.' : 'Laporan ditolak.');
+    await muatLaporan();
+    muat();
+  } catch (e) { toast(e.message); }
 }
 // Petugas hanya melihat SPBU miliknya; warga melihat semua
 function isiSpbu() {
@@ -360,6 +415,12 @@ $('station-list').onclick = e => {
   const f = e.target.closest('[data-fokus]'); if (f) return fokus(f.dataset.fokus);
   if (e.target.closest('#btn-reset')) { cari = ''; $('cari').value = ''; setFilter('semua'); }
   if (e.target.closest('#btn-ulang')) muat();
+};
+$('muat-laporan').onclick = muatLaporan;
+$('daftar-laporan').onclick = e => {
+  const tombol = e.target.closest('[data-proses]');
+  if (tombol) return prosesLaporan(tombol.dataset.laporan, tombol.dataset.proses);
+  if (e.target.closest('[data-muat-laporan]')) muatLaporan();
 };
 $('halaman').onclick = e => {
   const b = e.target.closest('[data-hal]');

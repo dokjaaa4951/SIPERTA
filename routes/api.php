@@ -12,5 +12,8 @@ Route::get('/spbu/{spbu}', [SpbuController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/laporan', [LaporanController::class, 'store']);
+    Route::get('/petugas/laporan', [LaporanController::class, 'laporanMasuk']);
+    Route::patch('/petugas/laporan/{laporan}/verifikasi', [LaporanController::class, 'verifikasi']);
+    Route::patch('/petugas/laporan/{laporan}/tolak', [LaporanController::class, 'tolak']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
