@@ -4,6 +4,7 @@ namespace App\Services\Pelapor;
 use App\Models\Laporan;
 use App\Models\Spbu;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 // Laporan petugas langsung mengubah status resmi, hanya untuk SPBU miliknya
 class PetugasPelapor implements Pelapor
@@ -11,8 +12,47 @@ class PetugasPelapor implements Pelapor
     public function laporkan(User $user, Spbu $spbu, string $status): Laporan
     {
         abort_if((int) $user->spbu_id !== (int) $spbu->id, 403, 'Petugas hanya boleh melapor untuk SPBU-nya sendiri.');
-        $laporan = Laporan::create(['spbu_id' => $spbu->id, 'user_id' => $user->id, 'status' => $status, 'sumber' => 'petugas']);
+        $laporan = Laporan::create([
+            'spbu_id' => $spbu->id,
+            'user_id' => $user->id,
+            'status' => $status,
+            'sumber' => 'petugas',
+            'status_verifikasi' => 'menunggu',
+        ]);
         $spbu->update(['status' => $status]);
         return $laporan;
+    }
+
+    public function verifikasi(User $user, Laporan $laporan): Laporan
+    {
+        return $this->prosesLaporanWarga($user, $laporan, 'diterima');
+    }
+
+    public function tolak(User $user, Laporan $laporan): Laporan
+    {
+        return $this->prosesLaporanWarga($user, $laporan, 'ditolak');
+    }
+
+    private function prosesLaporanWarga(User $user, Laporan $laporan, string $statusVerifikasi): Laporan
+    {
+        abort_if($user->peran !== 'petugas', 403, 'Hanya petugas yang dapat memproses laporan warga.');
+
+        return DB::transaction(function () use ($user, $laporan, $statusVerifikasi) {
+            $laporan = Laporan::whereKey($laporan->id)->lockForUpdate()->firstOrFail();
+
+            abort_if(
+                $laporan->sumber !== 'warga' || (int) $laporan->spbu_id !== (int) $user->spbu_id,
+                403,
+                'Petugas hanya boleh memproses laporan warga untuk SPBU-nya sendiri.'
+            );
+            abort_unless($laporan->status_verifikasi === 'menunggu', 409, 'Laporan ini sudah diproses.');
+
+            $laporan->update(['status_verifikasi' => $statusVerifikasi]);
+            if ($statusVerifikasi === 'diterima') {
+                $laporan->spbu()->update(['status' => $laporan->status]);
+            }
+
+            return $laporan->load(['user:id,name', 'spbu:id,nama']);
+        });
     }
 }

@@ -10,6 +10,12 @@ class WargaPelapor implements Pelapor
 {
     public function laporkan(User $user, Spbu $spbu, string $status): Laporan
     {
-        return Laporan::create(['spbu_id' => $spbu->id, 'user_id' => $user->id, 'status' => $status, 'sumber' => 'warga']);
+        return Laporan::create([
+            'spbu_id' => $spbu->id,
+            'user_id' => $user->id,
+            'status' => $status,
+            'sumber' => 'warga',
+            'status_verifikasi' => 'menunggu',
+        ]);
     }
 }
