@@ -196,9 +196,6 @@ tailwind.config = {
   </div>
 </section>
 
-<!-- Notifikasi -->
-<div id="toast" class="fixed left-1/2 top-4 z-[60] -translate-x-1/2 -translate-y-24 max-w-[90%] px-gutter-md py-3 rounded-lg bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-body text-body-md shadow-lg transition-transform duration-surface-enter ease-surface-enter"></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const API = '/api';
@@ -231,7 +228,6 @@ async function api(path, opt = {}) {
   if (!res.ok) throw new Error(d.message || 'Terjadi kesalahan (kode ' + res.status + ')');
   return d;
 }
-function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('-translate-y-24'); setTimeout(() => e.classList.add('-translate-y-24'), 2600); }
 function lalu(w) {
   const m = Math.round((Date.now() - new Date(w)) / 60000);
   return m < 1 ? 'baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : Math.floor(m / 1440) + ' hari lalu';
@@ -381,10 +377,9 @@ async function muatLaporan() {
 async function prosesLaporan(id, aksi) {
   try {
     await api(`/petugas/laporan/${id}/${aksi}`, {method:'PATCH'});
-    toast(aksi === 'verifikasi' ? 'Laporan berhasil diverifikasi.' : 'Laporan ditolak.');
     await muatLaporan();
     muat();
-  } catch (e) { toast(e.message); }
+  } catch (e) { console.error('Gagal memproses laporan warga:', e); }
 }
 // Petugas hanya melihat SPBU miliknya; warga melihat semua
 function isiSpbu() {
@@ -441,19 +436,19 @@ $('form-masuk').onsubmit = async e => {
   e.preventDefault();
   try {
     const d = await api('/login', {method:'POST', body:JSON.stringify({email:$('email').value, password:$('password').value})});
-    token = d.token; localStorage.setItem('token', token); akun = d.user; localStorage.setItem('akun', JSON.stringify(d.user)); $('password').value = ''; panel(); toast('Berhasil masuk 👋');
-  } catch (err) { toast(err.message); }
+    token = d.token; localStorage.setItem('token', token); akun = d.user; localStorage.setItem('akun', JSON.stringify(d.user)); $('password').value = ''; panel();
+  } catch (err) { console.error('Gagal masuk:', err); }
 };
 $('form-lapor').onsubmit = async e => {
   e.preventDefault();
   try {
     await api('/laporan', {method:'POST', body:JSON.stringify({spbu_id:$('spbu-id').value, status:pilihan})});
-    tutupSheet(); toast('Laporan terkirim, terima kasih! 🙌'); muat();
-  } catch (err) { toast(err.message); }
+    tutupSheet(); muat();
+  } catch (err) { console.error('Gagal mengirim laporan:', err); }
 };
 $('btn-keluar').onclick = async () => {
   try { await api('/logout', {method:'POST'}); } catch (e) {}
-  token = null; akun = null; localStorage.removeItem('token'); localStorage.removeItem('akun'); panel(); tutupSheet(); toast('Anda sudah keluar.');
+  token = null; akun = null; localStorage.removeItem('token'); localStorage.removeItem('akun'); panel(); tutupSheet();
 };
 
 // ---------- Mulai ----------

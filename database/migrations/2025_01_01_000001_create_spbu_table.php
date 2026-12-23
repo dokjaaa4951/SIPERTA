@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
+        // Buat tabel lokasi SPBU beserta koordinat dan status ketersediaan awal.
         Schema::create('spbu', function (Blueprint $t) {
             $t->id();
             $t->string('nama');
@@ -15,5 +16,6 @@ return new class extends Migration {
             $t->timestamps();
         });
     }
+    // Hapus tabel ini saat migrasi dibatalkan.
     public function down(): void { Schema::dropIfExists('spbu'); }
 };

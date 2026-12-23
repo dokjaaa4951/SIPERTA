@@ -17,12 +17,14 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
+        // Pastikan tanggal dan kata sandi dikonversi oleh Eloquent dengan tipe yang sesuai.
         return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
     }
 
     // Polimorfisme: perilaku melapor ditentukan oleh peran pengguna
     public function pelapor(): Pelapor
     {
+        // Keduanya memenuhi kontrak Pelapor, tetapi menerapkan aturan laporan yang berbeda.
         return $this->peran === 'petugas' ? new PetugasPelapor() : new WargaPelapor();
     }
 }

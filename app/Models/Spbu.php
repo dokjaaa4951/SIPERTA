@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Spbu extends Model
 {
+    // Tetapkan tabel dan atribut SPBU yang boleh diisi melalui Eloquent.
     protected $table = 'spbu';
     protected $fillable = ['nama', 'alamat', 'lat', 'lng', 'status'];
 
+    // Satu SPBU dapat memiliki banyak laporan dari warga maupun petugas.
     public function laporan(): HasMany
     {
         return $this->hasMany(Laporan::class);

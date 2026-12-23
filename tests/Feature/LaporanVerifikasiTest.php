@@ -14,6 +14,7 @@ class LaporanVerifikasiTest extends TestCase
 
     public function test_laporan_warga_menunggu_verifikasi_dan_tidak_mengubah_status_spbu(): void
     {
+        // Laporan warga tersimpan sebagai menunggu dan tidak langsung mengubah status resmi.
         $spbu = $this->buatSpbu('habis');
         $warga = $this->buatUser('warga');
 
@@ -33,6 +34,7 @@ class LaporanVerifikasiTest extends TestCase
 
     public function test_hanya_petugas_yang_melihat_laporan_milik_spbu_sendiri(): void
     {
+        // Pastikan petugas hanya melihat laporan dari SPBU penugasannya dan warga ditolak.
         $spbuPetugas = $this->buatSpbu();
         $spbuLain = $this->buatSpbu();
         $petugas = $this->buatUser('petugas', $spbuPetugas);
@@ -57,6 +59,7 @@ class LaporanVerifikasiTest extends TestCase
 
     public function test_verifikasi_memperbarui_status_spbu_dan_laporan_tidak_dapat_diproses_ulang(): void
     {
+        // Verifikasi menerapkan status warga ke SPBU, dan laporan tidak bisa diproses dua kali.
         $spbu = $this->buatSpbu('habis');
         $petugas = $this->buatUser('petugas', $spbu);
         $warga = $this->buatUser('warga');
@@ -76,6 +79,7 @@ class LaporanVerifikasiTest extends TestCase
 
     public function test_penolakan_tidak_mengubah_status_spbu_dan_petugas_tetap_dapat_mengubahnya_langsung(): void
     {
+        // Penolakan mempertahankan status SPBU, sementara laporan langsung petugas tetap berlaku.
         $spbu = $this->buatSpbu('tersedia');
         $petugas = $this->buatUser('petugas', $spbu);
         $warga = $this->buatUser('warga');
@@ -94,6 +98,7 @@ class LaporanVerifikasiTest extends TestCase
 
     private function buatSpbu(string $status = 'tersedia'): Spbu
     {
+        // Buat SPBU khusus untuk skenario uji agar tiap tes terisolasi.
         return Spbu::create([
             'nama' => 'SPBU ' . fake()->unique()->numerify('###'),
             'alamat' => 'Jalan Uji',
@@ -105,6 +110,7 @@ class LaporanVerifikasiTest extends TestCase
 
     private function buatUser(string $peran, ?Spbu $spbu = null): User
     {
+        // Buat pengguna warga atau petugas, dengan penugasan SPBU opsional.
         return User::create([
             'name' => ucfirst($peran) . ' Uji',
             'email' => $peran . fake()->unique()->numerify('###') . '@siperta.test',
@@ -116,6 +122,7 @@ class LaporanVerifikasiTest extends TestCase
 
     private function buatLaporan(Spbu $spbu, User $warga, string $status = 'tersedia'): Laporan
     {
+        // Siapkan laporan warga yang belum diproses sebagai data awal pengujian.
         return Laporan::create([
             'spbu_id' => $spbu->id,
             'user_id' => $warga->id,

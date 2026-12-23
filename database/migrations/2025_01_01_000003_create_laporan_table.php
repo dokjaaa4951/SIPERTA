@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
+        // Simpan status yang dilaporkan beserta relasi pelapor dan SPBU asalnya.
         Schema::create('laporan', function (Blueprint $t) {
             $t->id();
             $t->foreignId('spbu_id')->constrained('spbu')->cascadeOnDelete();
@@ -14,5 +15,6 @@ return new class extends Migration {
             $t->timestamps();
         });
     }
+    // Hapus tabel laporan saat migrasi dibatalkan.
     public function down(): void { Schema::dropIfExists('laporan'); }
 };
